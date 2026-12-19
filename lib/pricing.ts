@@ -1,3 +1,4 @@
+import { cleanReply } from "./reply";
 // The price scorecard: chart-ready JSON the agent is asked to end its results
 // reply with. Any dashboard or agent can store and use it without parsing prose.
 //
@@ -108,6 +109,7 @@ export const fitOf = (price: number, r: PriceRange): TierScore["fit"] => (price 
 
 /** Pulls the last ```json block from an agent reply and checks its shape. */
 export function extractPriceScorecard(text: string, extra: { surveyId?: string; product: string; audience: string }): PriceScorecard | undefined {
+  text = cleanReply(text);
   const raw = [...text.matchAll(/```json\s*([\s\S]*?)```/g)].at(-1)?.[1];
   if (!raw) return undefined;
   try {

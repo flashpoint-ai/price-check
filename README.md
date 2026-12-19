@@ -1,5 +1,7 @@
 # Price Check
 
+**Live demo:** [price-check-gold.vercel.app](https://price-check-gold.vercel.app) (demo mode, made-up data, no spend)
+
 **Test your prices with the people you want to sell to, before you put them on the page.** An agent drafts a short price survey, runs it with buyers who match your audience, and tells you the price range they accept, the tier they'd pick, and why, all through the [Flashpoint MCP](https://docs.flashpoint.ai).
 
 It opens in **demo mode**: made-up data, no wallet, no network calls, no spend. You can deploy it and click through the whole flow in about a minute.

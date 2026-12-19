@@ -1,0 +1,77 @@
+/*
+  Flashpoint example kit. Shared look for the mcp-examples apps.
+  Fonts match flashpoint.ai: Newsreader (headlines, numbers), Inter (text), Plus Jakarta Sans (buttons, labels).
+  Load them in app/layout.tsx with next/font/google as --font-newsreader, --font-inter, --font-jakarta.
+  Copy this file into each app (each app deploys on its own) and import it before globals.css.
+*/
+:root {
+  --page: #e6e2d7;
+  --bg: #f4f2ec;
+  --card: #ffffff;
+  --ink: #15161a;
+  --muted: #5d5e66;
+  --line: #e2dfd6;
+  --ok: #1d7a4b;
+  --warn: #9a6512;
+  --bad: #b42318;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --radius-panel: 24px;
+  --pill: 999px;
+  --font: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --ui: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* type scale: 13 / 15 / 16 body / 18 / 20 / 26 / 40 / display / hero */
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-md: 1rem;
+  --t-lg: 1.125rem;
+  --t-xl: 1.25rem;
+  --t-2xl: clamp(1.5rem, 2.2vw, 1.625rem);
+  --t-num: 2.5rem;
+  --t-display: clamp(2.25rem, 4vw, 3rem);
+  --t-hero: clamp(3rem, 6vw, 4.5rem);
+  /* spacing: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 88 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 88px;
+  --pad: 24px;
+}
+@media (max-width: 640px) { :root { --pad: 20px; } }
+
+/* Sticky top bar with a jump menu */
+.kit-bar { position: sticky; top: var(--s3); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); margin-top: var(--s3); padding: var(--s2) var(--s2) var(--s2) var(--s4); background: var(--card); border-radius: var(--pill); box-shadow: 0 -14px 0 14px var(--page), 0 6px 24px -14px rgba(0,0,0,.35); }
+.kit-brand { display: flex; align-items: center; gap: var(--s2); font-family: var(--ui); font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+.kit-dot { width: 12px; height: 22px; border-radius: 4px; background: var(--accent, var(--ink)); }
+.kit-jump { list-style: none; display: flex; gap: var(--s1); margin: 0; padding: var(--s1); background: var(--bg); border-radius: var(--pill); }
+.kit-jump li { display: flex; }
+.kit-jump button { border: 0; background: transparent; font-family: var(--ui); font-size: var(--t-sm); font-weight: 600; color: var(--muted); padding: 6px 14px; border-radius: var(--pill); white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+.kit-jump button:hover:not(:disabled) { background: var(--card); color: var(--ink); }
+.kit-jump button:disabled { opacity: .4; cursor: default; }
+.kit-jump li.done button { color: var(--ink); }
+.kit-jump li.done button::before { content: "✓ "; color: var(--ok); }
+.kit-mode { font-family: var(--ui); font-size: var(--t-xs); color: var(--muted); padding: 4px 10px; border: 1px dashed var(--line); border-radius: var(--pill); white-space: nowrap; }
+.kit-mode.live { border: 1px solid var(--accent, var(--ink)); color: var(--accent, var(--ink)); }
+@media (max-width: 760px) {
+  .kit-bar { flex-wrap: wrap; border-radius: var(--radius); padding: var(--s2) var(--s3); gap: var(--s2) var(--s3); }
+  .kit-brand { flex: 1; }
+  .kit-jump { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .kit-jump li { flex: 1; }
+  .kit-jump button { flex: 1; padding: 6px 8px; font-size: var(--t-xs); }
+  .kit-long { display: none; }
+}
+
+/* Panels: every segment sits on its own panel, nothing flat on the page */
+.kit-panel { background: var(--bg); border-radius: var(--radius-panel); padding: var(--s7); margin-top: var(--s4); scroll-margin-top: 96px; }
+.kit-panel > h2, .kit-h2 { margin: 0 0 var(--s5); font-family: var(--serif); font-weight: 400; font-size: var(--t-display); letter-spacing: -0.02em; line-height: 1.05; }
+@media (max-width: 640px) { .kit-panel { padding: var(--s5) var(--s4); border-radius: 18px; margin-top: var(--s3); } }
+
+/* Labelled meter: a label and number on top, a bar below, optional pass line via --pass */
+.kit-meter-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); margin-bottom: var(--s2); }
+.kit-meter-head span { font-size: var(--t-sm); color: var(--muted); }
+.kit-meter-head b { font-family: var(--serif); font-weight: 400; font-size: var(--t-2xl); line-height: 1; font-variant-numeric: tabular-nums; }
+.kit-meter { position: relative; height: 12px; background: var(--card); border-radius: var(--pill); }
+.kit-meter i { position: absolute; inset: 0 auto 0 0; border-radius: var(--pill); background: var(--accent, var(--ink)); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Text boxes grow with what you type: no resize handle, no scrollbar. Browsers without field-sizing keep their rows. */
+textarea { resize: none; field-sizing: content; min-height: calc(1lh + 26px); max-height: 60vh; }

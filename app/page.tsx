@@ -40,13 +40,23 @@ export default function Home() {
   const [runningAll, setRunningAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scoreRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+  const sec0Ref = useRef<HTMLElement>(null);
+  const sec1Ref = useRef<HTMLElement>(null);
+  const sec2Ref = useRef<HTMLElement>(null);
+  // Scroll below the sticky bar. (window.scrollTo, not scrollIntoView, so it also behaves inside an iframe.)
+  const jump = (el: HTMLElement | null) => {
+    if (!el) return;
+    const offset = (barRef.current?.offsetHeight ?? 0) + 24;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "smooth" });
+  };
 
   useEffect(() => {
     fetch("/api/config").then((r) => r.json()).then(setConfig).catch(() => {});
   }, []);
 
   useEffect(() => {
-    if (scorecard) scoreRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (scorecard) jump(scoreRef.current);
   }, [scorecard]);
 
   const reset = () => {
@@ -109,23 +119,52 @@ export default function Home() {
 
   return (
     <main>
-      <header>
+      <nav className="kit-bar" ref={barRef}>
+        <div className="kit-brand">
+          <span className="kit-dot" aria-hidden />
+          Price Check
+        </div>
+        <ol className="kit-jump" aria-label="Jump to a section">
+          <li>
+            <button onClick={() => jump(sec0Ref.current)}>Product</button>
+          </li>
+          <li>
+            <button onClick={() => jump(sec1Ref.current)}>Prices</button>
+          </li>
+          <li>
+            <button onClick={() => jump(sec2Ref.current)}>Test</button>
+          </li>
+          <li className={scorecard ? "done" : ""}>
+            <button onClick={() => jump(scoreRef.current)} disabled={!scorecard}>
+              Results
+            </button>
+          </li>
+        </ol>
+        <span className={`kit-mode${mode === "live" ? " live" : ""}`}>
+          {mode === "live" ? (
+            `Live, cap ${config?.maxPerSession} USDC`
+          ) : (
+            <>
+              Demo<span className="kit-long">: made-up data</span>, no spend
+            </>
+          )}
+        </span>
+      </nav>
+
+      <header className="card hero">
         <div>
           <h1>Price Check</h1>
           <p className="tagline">Test your prices with the people you want to sell to, before you put them on the page.</p>
         </div>
         <div className="header-actions">
-          <span className={`badge${mode === "live" ? " live" : ""}`}>
-            {mode === "live" ? `Live: paid per call, cap ${config?.maxPerSession} USDC` : "Demo mode: no spend, made-up data"}
-          </span>
           <button onClick={runAll} disabled={!!busy}>
             {runningAll ? "Running..." : "Run the whole demo"}
           </button>
         </div>
       </header>
 
-      <section className="card">
-        <h2>1. The product</h2>
+      <section className="card" ref={sec0Ref}>
+        <h2>The product</h2>
         <div className="grid tight">
           <label>
             Product
@@ -150,9 +189,9 @@ export default function Home() {
         </label>
       </section>
 
-      <section className="card">
+      <section className="card" ref={sec1Ref}>
         <div className="step-head">
-          <h2>2. The prices</h2>
+          <h2>The prices</h2>
           {tiers.length < 4 && (
             <button
               className="ghost small"
@@ -168,34 +207,40 @@ export default function Home() {
         <p className="hint">1 to 4 tiers, or the same product at different prices. People see them side by side.</p>
         <div className="concept-edit">
           {tiers.map((t, i) => (
-            <div className="concept-card" key={t.id}>
-              <div className="step-head">
-                <input aria-label="Tier name" value={t.name} onChange={(e) => updateTier(i, { name: e.target.value })} />
-                {tiers.length > 1 && (
-                  <button
-                    className="ghost small"
-                    onClick={() => {
-                      setTiers(tiers.filter((_, j) => j !== i));
-                      reset();
-                    }}
-                  >
-                    Remove
-                  </button>
-                )}
+            <div className="concept-card tier-card" key={t.id}>
+              <div className="tier-row">
+                <label>
+                  Tier
+                  <input value={t.name} onChange={(e) => updateTier(i, { name: e.target.value })} />
+                </label>
+                <label>
+                  Price ($)
+                  <input type="number" min={0} step={0.5} value={t.price} onChange={(e) => updateTier(i, { price: Number(e.target.value) })} />
+                </label>
               </div>
-              <label className="inline">
-                Price ($)
-                <input type="number" min={0} step={0.5} value={t.price} onChange={(e) => updateTier(i, { price: Number(e.target.value) })} />
+              <label>
+                What it includes
+                <textarea rows={2} value={t.includes} placeholder="What this tier includes" onChange={(e) => updateTier(i, { includes: e.target.value })} />
               </label>
-              <textarea aria-label="What it includes" rows={2} value={t.includes} placeholder="What this tier includes" onChange={(e) => updateTier(i, { includes: e.target.value })} />
+              {tiers.length > 1 && (
+                <button
+                  className="link-btn"
+                  onClick={() => {
+                    setTiers(tiers.filter((_, j) => j !== i));
+                    reset();
+                  }}
+                >
+                  Remove tier
+                </button>
+              )}
             </div>
           ))}
         </div>
       </section>
 
-      <section className="card">
+      <section className="card" ref={sec2Ref}>
         <div className="step-head">
-          <h2>3. Test</h2>
+          <h2>Test</h2>
           <label className="inline">
             Synthetic buyers
             <input type="number" min={20} max={200} value={syntheticSize} onChange={(e) => setSyntheticSize(Math.max(20, Math.min(200, Number(e.target.value) || 150)))} />
@@ -243,10 +288,12 @@ export default function Home() {
         </ol>
       </section>
 
+      <section className="card closing">
       <footer>
         Built on the <a href="https://docs.flashpoint.ai">Flashpoint MCP</a>. Demo mode uses made-up data and makes no calls. Live mode never confirms a quote or recruits real
         people for you.
       </footer>
+      </section>
     </main>
   );
 }

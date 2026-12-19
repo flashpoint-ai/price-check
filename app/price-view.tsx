@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { money, type PriceScorecard, type CurvePoint } from "@/lib/pricing";
 
 const SERIES: { key: keyof Omit<CurvePoint, "price">; label: string; color: string; dash?: string }[] = [
@@ -82,6 +82,44 @@ function PriceChart({ s }: { s: PriceScorecard }) {
         </span>
       </figcaption>
     </figure>
+  );
+}
+
+/** Reasons to pay and not to pay, side by side, one level row per pair. */
+function WhyBoard({ s }: { s: PriceScorecard }) {
+  const yes = s.reasons.filter((r) => r.tone === "for").sort((a, b) => b.mentions - a.mentions);
+  const no = s.reasons.filter((r) => r.tone === "against").sort((a, b) => b.mentions - a.mentions);
+  const yesN = yes.reduce((a, r) => a + r.mentions, 0);
+  const noN = no.reduce((a, r) => a + r.mentions, 0);
+  const max = Math.max(...s.reasons.map((r) => r.mentions), 1);
+  const yesPct = Math.round((yesN / Math.max(yesN + noN, 1)) * 100);
+  const item = (r: (typeof yes)[number], side: "yes" | "no", i: number) => (
+    <div className={`why-item ${side}`} key={r.theme} style={{ "--r": i + 2 } as CSSProperties}>
+      <div className="why-item-head">
+        <strong>{r.theme}</strong>
+        <span className="why-count">{r.mentions}</span>
+      </div>
+      <span className="why-meter" aria-hidden>
+        <span style={{ width: `${(r.mentions / max) * 100}%` }} />
+      </span>
+      <p className="why-quote">“{r.quote}”</p>
+    </div>
+  );
+  return (
+    <div className="feed-section">
+      <p className="eyebrow">Why people say yes and no</p>
+      <div className="why-board">
+        <div className="why-col-head yes">
+          <span className="why-big">{yesN}</span> reasons to pay
+        </div>
+        <div className="why-col-head no">
+          <span className="why-big">{noN}</span> reasons not to
+        </div>
+        {yes.map((r, i) => item(r, "yes", i))}
+        {no.map((r, i) => item(r, "no", i))}
+      </div>
+      <p className="feed-note">Numbers are how many people raised each reason. Each quote is one of them.</p>
+    </div>
   );
 }
 
@@ -195,30 +233,7 @@ export function PriceView({ s }: { s: PriceScorecard }) {
         </div>
       )}
 
-      {s.reasons.length > 0 && (
-        <div className="feed-section">
-          <p className="eyebrow">Why people would pay, or not, in their words</p>
-          <div className="theme-cols">
-            {(["for", "against"] as const).map((tone) => (
-              <ul className="themes" key={tone}>
-                {s.reasons
-                  .filter((r) => r.tone === tone)
-                  .map((r) => (
-                    <li key={r.theme} className={tone === "for" ? "theme-positive" : "theme-negative"}>
-                      <div className="theme-head">
-                        <strong>{r.theme}</strong>
-                        <span className="muted">
-                          {tone === "for" ? "+" : "−"} {r.mentions}
-                        </span>
-                      </div>
-                      <blockquote>“{r.quote}”</blockquote>
-                    </li>
-                  ))}
-              </ul>
-            ))}
-          </div>
-        </div>
-      )}
+      {s.reasons.length > 0 && <WhyBoard s={s} />}
 
       {s.pageTips.length > 0 && (
         <div className="recap">

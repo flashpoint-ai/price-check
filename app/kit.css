@@ -40,7 +40,6 @@
 /* Sticky top bar with a jump menu */
 .kit-bar { position: sticky; top: var(--s3); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); margin-top: var(--s3); padding: var(--s2) var(--s2) var(--s2) var(--s4); background: var(--card); border-radius: var(--pill); box-shadow: 0 -14px 0 14px var(--page), 0 6px 24px -14px rgba(0,0,0,.35); }
 .kit-brand { display: flex; align-items: center; gap: var(--s2); font-family: var(--ui); font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
-.kit-dot { width: 12px; height: 22px; border-radius: 4px; background: var(--accent, var(--ink)); }
 .kit-jump { list-style: none; display: flex; gap: var(--s1); margin: 0; padding: var(--s1); background: var(--bg); border-radius: var(--pill); }
 .kit-jump li { display: flex; }
 .kit-jump button { border: 0; background: transparent; font-family: var(--ui); font-size: var(--t-sm); font-weight: 600; color: var(--muted); padding: 6px 14px; border-radius: var(--pill); white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }

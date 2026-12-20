@@ -5,6 +5,7 @@ import { SAMPLE, type Tier } from "@/data/sample";
 import type { StepResult, PriceStep } from "@/lib/study";
 import type { PriceScorecard } from "@/lib/pricing";
 import { PriceView } from "./price-view";
+import { Credits, FlashpointMark } from "./credits";
 
 type RunState = { conversationId?: string; surveyId?: string; audienceNote?: string };
 type Config = { mode: "mock" | "live"; maxPerSession: number };
@@ -48,7 +49,7 @@ export default function Home() {
   const jump = (el: HTMLElement | null) => {
     if (!el) return;
     const offset = (barRef.current?.offsetHeight ?? 0) + 24;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "smooth" });
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "auto" });
   };
 
   useEffect(() => {
@@ -121,7 +122,7 @@ export default function Home() {
     <main>
       <nav className="kit-bar" ref={barRef}>
         <div className="kit-brand">
-          <span className="kit-dot" aria-hidden />
+          <FlashpointMark />
           Price Check
         </div>
         <ol className="kit-jump" aria-label="Jump to a section">
@@ -292,6 +293,7 @@ export default function Home() {
       <footer>
         Built on the <a href="https://docs.flashpoint.ai">Flashpoint MCP</a>. Demo mode uses made-up data and makes no calls. Live mode never confirms a quote or recruits real
         people for you.
+        <Credits repo="price-check" />
       </footer>
       </section>
     </main>

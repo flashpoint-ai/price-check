@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import "./kit.css";
 import "./globals.css";
+import "./flashpoint.css";
 
 // Same families as flashpoint.ai: Newsreader for headlines, Inter for text, Plus Jakarta Sans for buttons.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });

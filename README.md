@@ -2,17 +2,19 @@
 
 **Live demo:** [price-check-gold.vercel.app](https://price-check-gold.vercel.app) (demo mode, made-up data, no spend)
 
+<!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
+**[Flashpoint MCP](https://docs.flashpoint.ai):** Run surveys and real or synthetic respondent panels from any AI agent, with pay-per-call USDC.
+
+```bash
+claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
+```
+<!-- tagline:end -->
+
 **Test your prices with the people you want to sell to, before you put them on the page.** An agent drafts a short price survey, runs it with buyers who match your audience, and tells you the price range they accept, the tier they'd pick, and why, all through the [Flashpoint MCP](https://docs.flashpoint.ai).
 
 It opens in **demo mode**: made-up data, no wallet, no network calls, no spend. You can deploy it and click through the whole flow in about a minute.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Fprice-check&project-name=price-check&repository-name=price-check)
-
-**Add the Flashpoint MCP to Claude Code:**
-
-```bash
-claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
-```
 
 > Demo data uses a fictional budgeting app, "Tally", with three tiers at $8, $12 and $15 a month. None of it is a real company or product.
 

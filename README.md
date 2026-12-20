@@ -30,6 +30,8 @@ claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
 You need Node.js 20 or newer.
 
 ```bash
+git clone https://github.com/flashpoint-ai/price-check.git
+cd price-check
 npm install
 npm run dev
 ```

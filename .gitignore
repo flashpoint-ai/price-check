@@ -7,3 +7,8 @@ node_modules
 *.tsbuildinfo
 next-env.d.ts
 
+
+# macOS and tooling
+.DS_Store
+AGENTS.md
+!.env.example

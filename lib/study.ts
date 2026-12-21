@@ -122,7 +122,7 @@ export async function runStep(step: PriceStep, input: StudyInput): Promise<StepR
     tool === "demographics"
       ? { location: "United States", query: input.audience }
       : tool === "panel"
-        ? { action: "create_and_run", name: `${input.product} synthetic panel`, num_respondents: Math.min(200, input.syntheticSize ?? 150), research_objective: brief, survey_id: input.surveyId }
+        ? { action: "synth_create_and_run", name: `${input.product} synthetic panel`, num_respondents: Math.min(200, input.syntheticSize ?? 150), research_objective: brief, survey_id: input.surveyId }
         : {
             brief,
             ...(input.conversationId ? { conversation_id: input.conversationId } : {}),

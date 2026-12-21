@@ -128,7 +128,7 @@ scripts/self-test.ts  runs the full flow in demo mode (npm test)
 
 ## Known gaps
 
-- The exact argument names for `demographics` (`location`, `query`) and `panel` (`action: "create_and_run"`, `size`, `survey_id`) come from the docs, not a live run yet. Check the MCP's `tools/list` before your first live run.
+- The exact argument names for `demographics` (`location`, `query`) and `panel` (`action: "synth_create_and_run"`, `name`, `num_respondents`, `research_objective`, `survey_id`; the action was called `synth_create_and_run` before Dec 2026) come from the docs, not a live run yet. Check the MCP's `tools/list` before your first live run.
 - Prices are in USD. Other currencies work in the prompts but the demo data is USD only.
 
 Issues and pull requests are welcome.

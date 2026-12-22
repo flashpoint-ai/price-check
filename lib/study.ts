@@ -6,7 +6,7 @@
 //                through the draft. Minutes, no recruiting. An early read.
 //   results   -> tool_survey returns the price scorecard as JSON
 //   real      -> tool_survey QUOTE to run the same survey with real buyers.
-//                Quote only. Nothing is charged.
+//                Quote only. The call costs 0.50 USDC. Nobody is recruited.
 //
 // Live cost (public wallet prices): 0.05 + 0.50 + up to 0.60 + 0.50 + 0.50,
 // about 2.15 USDC for a full run, before any real-panel spend.

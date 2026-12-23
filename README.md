@@ -1,35 +1,53 @@
 # Price Check
 
-**Live demo:** [price-check-gold.vercel.app](https://price-check-gold.vercel.app) (demo mode, made-up data, no spend)
+**Know where your price stands before you put it on the page.**
 
-<!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
-**[Flashpoint MCP](https://docs.flashpoint.ai):** Survey real people from any AI agent, and pay per call in USDC.
+**[Try the live demo](https://price-check-gold.vercel.app)** (made-up data, no keys, no spend)
 
-```bash
-claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
-```
-<!-- tagline:end -->
+## The problem
 
-**Test your prices with the people you want to sell to, before you put them on the page.** An agent drafts a short price survey, runs it with buyers who match your audience, and tells you the price range they accept, the tier they'd pick, and why, all through the [Flashpoint MCP](https://docs.flashpoint.ai).
+You have to put a number on the pricing page, and it's mostly a guess. You look at two competitors, pick something in between, and ship it. Too high and people leave without telling you why. Too low and you never find out, because nobody complains about a price that's too good.
 
-It opens in **demo mode**: made-up data, no wallet, no network calls, no spend. You can deploy it and click through the whole flow in about a minute.
+## A better way
 
-![A price scorecard for a made-up app: the range people accept and where each tier lands](docs/screenshot.png)
+You know what your rivals charge, with a link to each price. You know which of your tiers looks cheap and which looks expensive next to them. And before launch, the people you want to sell to have told you what they'd pay and why.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Fprice-check&project-name=price-check&repository-name=price-check)
+## How Price Check gets you there
 
-> Demo data uses a fictional budgeting app, "Tally", with three tiers at $8, $12 and $15 a month. None of it is a real company or product.
+1. **See what rivals charge.** Claude reads their pricing pages and links every price. The range, the middle and where your tiers sit are plain math, not Claude's opinion.
+2. **Get a price survey, written for you.** It asks the four standard price questions (Van Westendorp), which tier people would pick, and why.
+3. **Ask buyers.** AI personas take the survey first, as a dry run. Then you get a quote to ask real people. You approve it before anything is spent on them.
 
----
+## Example output
 
-## Deploy in one click
+**Rivals' prices, from a real run.** On December 22, 2026 we ran the first step on "Tally", a made-up budgeting app with tiers at $8, $12 and $15 a month. The rivals and their prices are real. Four of the monthly prices it found:
 
-1. Click **Deploy with Vercel** above.
-2. Pick a name and click **Deploy**. You don't need to set any variables.
-3. Open your new URL and click **Run the whole demo**.
+| Rival plan | Per month | Source |
+| --- | --- | --- |
+| PocketGuard Plus | $12.99 | [Pricing page](https://pocketguard.com/pricing/) |
+| YNAB | $14.99 | [Pricing page](https://www.ynab.com/pricing) |
+| Rocket Money Premium+ | $15.00 | [Help page](https://help.rocketmoney.com/en/articles/2217739-how-much-does-rocket-money-cost) |
+| EveryDollar Premium | $17.99 | [Pricing page](https://www.ramseysolutions.com/money/everydollar/premium) |
 
+It also spotted that four rivals include bank connections in the cheapest plan it listed, while Tally holds them back until the $12 tier. Prices change, so check the page before you rely on one.
 
-## Run it on your computer
+**The price scorecard, with made-up answers.** This is the demo. No real buyers were asked.
+
+![Demo scorecard for a made-up app: the range people accept and where each tier lands](docs/screenshot.png)
+
+## Next steps
+
+### What works now, and what needs a key
+
+| | What you get | What you need |
+| --- | --- | --- |
+| **Now** | A demo with a made-up app, start to finish | Nothing |
+| **Paste one key** | Your rivals' published prices with links, where each of your tiers sits, and a price survey ready to run | A [Claude API key](https://platform.claude.com) |
+| **Ask people** | The price range people accept, the tier they pick, and why | A [Flashpoint](https://docs.flashpoint.ai) wallet with a little USDC, and `FLASHPOINT_MODE=live`. About 2.15 USDC a run. Real buyers cost extra, at a price you approve first |
+
+Copy `.env.example` to `.env.local`, paste your key after `ANTHROPIC_API_KEY=`, run `npm run dev` and click **Check my prices**. A pasted key works on your own computer. On a public URL like Vercel you turn it on yourself, because anyone with the link could use it.
+
+### Run it on your computer
 
 You need Node.js 20 or newer.
 
@@ -48,6 +66,28 @@ To check the whole flow from the command line (demo mode, no spend):
 npm test
 ```
 
+### Ask real people
+
+The full check costs about 2.15 USDC in Flashpoint calls. Real buyers cost extra, at a price you approve first.
+
+<!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
+**[Flashpoint MCP](https://docs.flashpoint.ai):** Survey real people from any AI agent, and pay per call in USDC.
+
+```bash
+claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
+```
+<!-- tagline:end -->
+
+### Deploy in one click
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Fprice-check&project-name=price-check&repository-name=price-check)
+
+1. Click **Deploy with Vercel**.
+2. Pick a name and click **Deploy**. You don't need to set any variables.
+3. Open your new URL and click **Run the whole demo**.
+
+---
+
 ## What you get
 
 | Question | What you get |
@@ -59,17 +99,18 @@ npm test
 | What should change on the page? | 2 to 4 concrete edits to the pricing page. |
 | Can other tools use it? | The scorecard as JSON at `GET /api/feed`. |
 
-Synthetic results are a fast early read. Confirm the price with real buyers before launch (step 5 gets you a quote).
+Synthetic results are a fast early read. Confirm the price with real buyers before launch (step 6 gets you a quote).
 
-## How each step maps to an MCP tool
+## How each step works
 
-| Step | What happens | MCP tool | Live cost (USDC) |
+| Step | What happens | Tool | Live cost (USDC) |
 | --- | --- | --- | --- |
-| 1. Size up the buyers | Who the target buyers are and roughly how many | `demographics` | 0.05 |
-| 2. Draft the price survey | The four standard price questions (Van Westendorp), a pick-a-tier question, would-buy per tier and an open "why". Draft only. | `tool_survey` | 0.50 |
-| 3. Early read | AI personas matching your audience take the survey in minutes | `panel` | up to 0.60 |
-| 4. Price scorecard | Range, tiers, groups, reasons and page tips as JSON | `tool_survey` | 0.50 |
-| 5. Confirm with real buyers | Quote to field the same survey with real people. Quote only. | `tool_survey` | 0.50 |
+| 1. See what rivals charge | Claude reads rivals' pricing pages and links each price. The range, the middle and where your tiers sit are plain math in `lib/market.ts`, not Claude's opinion. | Claude with web search | None. Billed to your Claude account |
+| 2. Size up the buyers | Who the target buyers are and roughly how many | `demographics` | 0.05 |
+| 3. Draft the price survey | The four standard price questions (Van Westendorp), a pick-a-tier question, would-buy per tier and an open "why". Draft only. | `tool_survey` | 0.50 |
+| 4. Early read | AI personas matching your audience take the survey in minutes | `panel` | up to 0.60 |
+| 5. Price scorecard | Range, tiers, groups, reasons and page tips as JSON | `tool_survey` | 0.50 |
+| 6. Confirm with real buyers | Quote to field the same survey with real people. Quote only. | `tool_survey` | 0.50 |
 
 About **2.15 USDC** for a full live run, before any real-panel spend. Prices are the public per-call prices for wallet agents in [llms.txt](https://flashpoint.ai/llms.txt). Every brief the app sends is shown under **Agent reply > Brief sent to Flashpoint**, so you can copy the prompts into your own agent.
 
@@ -81,6 +122,10 @@ None are needed for demo mode. See `.env.example` for the full list.
 
 | Variable | What it does |
 | --- | --- |
+| `ANTHROPIC_API_KEY` | Your Claude key. Pasting it is enough on your own computer. |
+| `CLAUDE_MODE` | Leave it empty on your computer. `live` turns Claude on for a Vercel deployment. `mock` keeps the demo even with a key. |
+| `MAX_WEB_SEARCHES` | Cap on web searches, and on page reads, for each run. Default 8. |
+| `CLAUDE_MODEL`, `CLAUDE_EFFORT` | Defaults `claude-opus-5-6` and `medium`. |
 | `FLASHPOINT_MODE` | `mock` (default) or `live` |
 | `WALLET_PRIVATE_KEY` | Live mode only. A test wallet with a little USDC on Base. |
 | `MAX_USDC_PER_CALL`, `MAX_USDC_PER_SESSION` | Spend caps for live mode. Defaults 1 and 5. |

@@ -1,5 +1,7 @@
-// The Price Check flow. Each step is one Flashpoint MCP call.
+// The Price Check flow. The first step uses Claude. Each later one is a Flashpoint MCP call.
 //
+//   market    -> Claude + web search finds what rivals charge, with links. The math is
+//                ours (lib/market.ts). Works with just a Claude key.
 //   audience  -> demographics: who the target buyers are and how many there are
 //   design    -> tool_survey drafts a short price survey (nothing is sent)
 //   synthetic -> panel builds AI personas that match the audience and runs them
@@ -11,22 +13,29 @@
 // Live cost (public wallet prices): 0.05 + 0.50 + up to 0.60 + 0.50 + 0.50,
 // about 2.15 USDC for a full run, before any real-panel spend.
 
-import { getClient, type ToolResult } from "./flashpoint";
+import { getClient, getMode, type ToolResult } from "./flashpoint";
+import { askClaude, getClaudeMode } from "./claude";
+import { handoffPrompt } from "./handoff";
+import { MARKET_SYSTEM, marketPrompt, marketSummary, mockMarket, readMarket, type MarketRead } from "./market";
 import { extractPriceScorecard, stripJson, PRICE_SCHEMA_EXAMPLE, money, type PriceScorecard } from "./pricing";
 import type { PriceInput } from "@/data/sample";
 
-export type PriceStep = "audience" | "design" | "synthetic" | "results" | "real";
-export const PRICE_STEPS: PriceStep[] = ["audience", "design", "synthetic", "results", "real"];
+export type PriceStep = "market" | "audience" | "design" | "synthetic" | "results" | "real";
+export const PRICE_STEPS: PriceStep[] = ["market", "audience", "design", "synthetic", "results", "real"];
 
 export type StudyInput = PriceInput & {
   /** Synthetic personas to run, up to 200. */
   syntheticSize?: number;
   /** Real buyers to quote for the confirm step. */
   realSize?: number;
+  /** The demo feed sets this, so it keeps returning sample data when a Claude key is on. */
+  demo?: boolean;
   conversationId?: string;
   surveyId?: string;
   /** What the audience step learned, fed into the survey design. */
   audienceNote?: string;
+  /** What rivals charge, from the first step. */
+  market?: MarketRead;
 };
 
 export type StepResult = ToolResult & {
@@ -36,9 +45,15 @@ export type StepResult = ToolResult & {
   mode: "mock" | "live";
   scorecard?: PriceScorecard;
   audienceNote?: string;
+  market?: MarketRead;
+  /** Set instead of made-up answers when the research is real and Flashpoint isn't connected. */
+  handoff?: string;
+  /** Claude step only. */
+  usage?: { searches: number; inputTokens: number; outputTokens: number };
 };
 
 const TOOL_FOR: Record<PriceStep, string> = {
+  market: "claude + web search",
   audience: "demographics",
   design: "tool_survey",
   synthetic: "panel",
@@ -53,6 +68,8 @@ export function buildBrief(step: PriceStep, input: StudyInput): string {
   const syn = Math.min(200, input.syntheticSize ?? 150);
   const real = input.realSize ?? 100;
   switch (step) {
+    case "market":
+      return marketPrompt(input);
     case "audience":
       return `United States. Audience: ${input.audience}`;
     case "design":
@@ -63,6 +80,8 @@ export function buildBrief(step: PriceStep, input: StudyInput): string {
         input.audienceNote ? `About this audience: ${input.audienceNote}` : "",
         `We are choosing what to charge. Prices are in ${input.currency} per ${input.per}. The tiers we are considering:`,
         tierList(input),
+        input.market ? `For context, not to show people: ${marketSummary(input.market)}` : "",
+        input.market?.askBuyers.length ? `Fit these in if there is room:\n${input.market.askBuyers.map((q) => `- ${q}`).join("\n")}` : "",
         input.pageCopy ? `Pricing page copy people will see: "${input.pageCopy}"` : "",
         ``,
         `Design a price test of at most 12 questions. Keep it a DRAFT. Do not publish, recruit or send anything.`,
@@ -112,6 +131,15 @@ export async function runStep(step: PriceStep, input: StudyInput): Promise<StepR
   if ((input.tiers?.length ?? 0) < 1) throw new Error("Add at least one price.");
   if (input.tiers.length > 4) throw new Error("Test 4 prices or fewer, so each gets enough answers.");
   if (input.tiers.some((t) => !(t.price > 0))) throw new Error("Every tier needs a price above 0.");
+
+  if (step === "market") return runMarket(input);
+
+  // Your product is real once Claude is on, so don't show demo buyers reacting to it.
+  if (!input.demo && getClaudeMode() === "live" && getMode() === "mock") {
+    const prompt = buildBrief("design", input);
+    return { text: "Survey prompt ready. Nothing was sent.", costUsdc: 0, step, tool: TOOL_FOR[step], brief: prompt, mode: "mock", handoff: handoffPrompt(prompt) };
+  }
+
   if (["synthetic", "results", "real"].includes(step) && !input.conversationId) throw new Error("Run the design step first.");
 
   const client = await getClient();
@@ -145,5 +173,22 @@ export async function runStep(step: PriceStep, input: StudyInput): Promise<StepR
     mode: client.mode,
     scorecard,
     audienceNote: step === "audience" ? res.text.split("\n")[0] : input.audienceNote,
+  };
+}
+
+async function runMarket(input: StudyInput): Promise<StepResult> {
+  const prompt = marketPrompt(input);
+  const r = await askClaude({ system: MARKET_SYSTEM, prompt, mock: mockMarket });
+  const market = readMarket(r.text, input, r.seen, r.mode === "live" ? "web" : "demo");
+  if (!market) throw new Error("Claude couldn't confirm at least two rival prices. Say more about what the product does, or try again.");
+  return {
+    text: marketSummary(market),
+    costUsdc: 0,
+    step: "market",
+    tool: TOOL_FOR.market,
+    brief: prompt,
+    mode: r.mode,
+    market,
+    usage: { searches: r.searches, inputTokens: r.inputTokens, outputTokens: r.outputTokens },
   };
 }

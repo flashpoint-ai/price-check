@@ -268,3 +268,20 @@ table.mini td:nth-child(1), table.mini td:nth-child(3) { white-space: nowrap; }
   table.mini td:nth-child(3) { text-align: right; }
   table.mini td:nth-child(4) { grid-column: 1 / -1; color: var(--muted); }
 }
+
+/* The survey prompt, shown when Flashpoint isn't connected */
+.handoff { background: var(--card); border-radius: var(--radius); padding: var(--pad); display: grid; gap: var(--s3); justify-items: start; }
+.handoff p { margin: 0; }
+.handoff details { width: 100%; margin: 0; }
+.handoff .hint { color: var(--muted); font-size: var(--t-sm); }
+
+/* Rivals' prices */
+.market .feed-section, .market .table-scroll { min-width: 0; }
+.steps { grid-template-columns: minmax(0, 1fr); }
+.market-tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s3); }
+.market-tiers li { background: var(--card); border-radius: var(--radius); padding: var(--s4); display: grid; gap: var(--s1); align-content: start; }
+.table-scroll { overflow-x: auto; background: var(--card); border-radius: var(--radius); }
+.market-table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+.market-table th, .market-table td { text-align: left; vertical-align: top; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
+.market-table tbody tr:last-child > * { border-bottom: 0; }
+.market ul:not(.market-tiers) { margin: 0; padding-left: 1.2em; }

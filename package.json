@@ -16,6 +16,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@x402/evm": "^2.34.0",
     "@x402/fetch": "^2.34.0",

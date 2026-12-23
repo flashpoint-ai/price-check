@@ -4,13 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { SAMPLE, type Tier } from "@/data/sample";
 import type { StepResult, PriceStep } from "@/lib/study";
 import type { PriceScorecard } from "@/lib/pricing";
+import type { MarketRead } from "@/lib/market";
+import { Handoff } from "./handoff";
+import { MarketView } from "./market-view";
 import { PriceView } from "./price-view";
 import { Credits, FlashpointMark } from "./credits";
 
-type RunState = { conversationId?: string; surveyId?: string; audienceNote?: string };
-type Config = { mode: "mock" | "live"; maxPerSession: number };
+type RunState = { conversationId?: string; surveyId?: string; audienceNote?: string; market?: MarketRead };
+type Config = { mode: "mock" | "live"; claudeMode: "mock" | "live"; maxPerSession: number };
 
 const STEPS: { id: PriceStep; title: string; button: string; help: string; tool: string; safety: string }[] = [
+  { id: "market", title: "See what rivals charge", button: "Find prices", tool: "claude", help: "Claude reads rivals' pricing pages and links each price. Then you see where your tiers sit. Works with just a Claude key.", safety: "No survey" },
   { id: "audience", title: "Size up the buyers", button: "Look up", tool: "demographics", help: "Who your target buyers are and roughly how many there are.", safety: "Read only" },
   { id: "design", title: "Draft the price survey", button: "Draft survey", tool: "tool_survey", help: "The four standard price questions, a pick-a-tier question and an open \"why\". Nothing is sent.", safety: "Draft only" },
   { id: "synthetic", title: "Early read from synthetic buyers", button: "Run synthetic", tool: "panel", help: "AI personas built to match your buyers answer in minutes. Good for a fast read and fixing the survey.", safety: "No real people" },
@@ -75,6 +79,10 @@ export default function Home() {
   const doneIdx = STEPS.reduce((acc, s, i) => (results[s.id] ? i : acc), -1);
   const nextIdx = Math.min(doneIdx + 1, STEPS.length - 1);
 
+  const mode = config?.mode ?? "mock";
+  const claudeLive = config?.claudeMode === "live";
+  const keyOnly = claudeLive && mode === "mock";
+
   async function run(step: PriceStep, current: RunState = state): Promise<RunState | null> {
     setBusy(step);
     setError(null);
@@ -93,6 +101,7 @@ export default function Home() {
         conversationId: r.conversationId ?? current.conversationId,
         surveyId: r.surveyId ?? current.surveyId,
         audienceNote: r.audienceNote ?? current.audienceNote,
+        market: r.market ?? current.market,
       };
       setState(next);
       return next;
@@ -108,7 +117,8 @@ export default function Home() {
     reset();
     setRunningAll(true);
     let current: RunState = {};
-    for (const s of STEPS) {
+    // With a Claude key and no Flashpoint wallet: rivals' prices, then the survey prompt to copy.
+    for (const s of keyOnly ? STEPS.filter((x) => x.id === "market" || x.id === "design") : STEPS) {
       const next = await run(s.id, current);
       if (!next) break;
       current = next;
@@ -116,7 +126,6 @@ export default function Home() {
     setRunningAll(false);
   }
 
-  const mode = config?.mode ?? "mock";
 
   return (
     <main>
@@ -141,9 +150,11 @@ export default function Home() {
             </button>
           </li>
         </ol>
-        <span className={`kit-mode${mode === "live" ? " live" : ""}`}>
+        <span className={`kit-mode${mode === "live" || claudeLive ? " live" : ""}`}>
           {mode === "live" ? (
             `Live, cap ${config?.maxPerSession} USDC`
+          ) : claudeLive ? (
+            "Live: Claude"
           ) : (
             <>
               Demo<span className="kit-long">: made-up data</span>, no spend
@@ -158,14 +169,19 @@ export default function Home() {
           <p className="tagline">Test your prices with the people you want to sell to, before you put them on the page.</p>
         </div>
         <div className="header-actions">
-          <button onClick={runAll} disabled={!!busy}>
-            {runningAll ? "Running..." : "Run the whole demo"}
+          <button onClick={runAll} disabled={!!busy || !config}>
+            {runningAll ? "Running..." : claudeLive ? "Check my prices" : "Run the whole demo"}
           </button>
         </div>
       </header>
 
       <section className="card" ref={sec0Ref}>
         <h2>The product</h2>
+        {config && !claudeLive && mode === "mock" && (product !== SAMPLE.product || pitch !== SAMPLE.pitch) && (
+          <p className="hint">
+            The demo only knows Tally, a made-up app. To check your own product, add <code>ANTHROPIC_API_KEY</code> to <code>.env.local</code> and restart.
+          </p>
+        )}
         <div className="grid tight">
           <label>
             Product
@@ -251,8 +267,10 @@ export default function Home() {
         <ol className="steps">
           {STEPS.map((s, i) => {
             const r = results[s.id];
-            const isNext = !r && i === nextIdx;
-            const blocked = i > 1 && !state.conversationId;
+            const isNext = !r && (keyOnly && s.id === "design" ? !!results.market : i === nextIdx);
+            const blocked = i > 2 && !state.conversationId;
+            // Without Flashpoint, the later steps would only show made-up buyers.
+            if (keyOnly && s.id !== "market" && s.id !== "design") return null;
             return (
               <li key={s.id} className={r ? "done" : isNext ? "next" : ""}>
                 <div className="step-head">
@@ -268,12 +286,14 @@ export default function Home() {
                     {busy === s.id ? "Working..." : r ? "Run again" : s.button}
                   </button>
                 </div>
-                {r && (
+                {r?.market && <MarketView m={r.market} />}
+                {r?.handoff && <Handoff prompt={r.handoff} />}
+                {r && !r.handoff && (
                   <details>
-                    <summary>Agent reply{r.mode === "live" ? `, ${r.costUsdc.toFixed(2)} USDC` : ""}</summary>
+                    <summary>{r.usage ? "Prompt and usage" : "Agent reply"}{r.mode === "live" && r.usage ? `, ${r.usage.searches} search${r.usage.searches === 1 ? "" : "es"}, ${Math.round(r.usage.inputTokens / 1000)}K tokens in` : r.mode === "live" ? `, ${r.costUsdc.toFixed(2)} USDC` : ""}</summary>
                     <pre>{r.text}</pre>
                     <details>
-                      <summary>Brief sent to Flashpoint</summary>
+                      <summary>{r.usage ? "Prompt sent to Claude" : "Brief sent to Flashpoint"}</summary>
                       <pre className="brief">{r.brief}</pre>
                     </details>
                   </details>

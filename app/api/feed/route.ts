@@ -22,7 +22,7 @@ export async function GET(req: Request) {
   if (!surveyId || !conversationId) return NextResponse.json({ error: "Set FEED_SURVEY_ID and FEED_CONVERSATION_ID." }, { status: 503 });
 
   try {
-    const r = await runStep("results", { ...SAMPLE, surveyId, conversationId });
+    const r = await runStep("results", { ...SAMPLE, demo: !live, surveyId, conversationId });
     if (!r.scorecard) return NextResponse.json({ error: "The agent reply had no scorecard.", text: r.text }, { status: 502 });
     return NextResponse.json({ ...r.scorecard, mode: r.mode, cost_usdc: r.costUsdc });
   } catch (err) {
